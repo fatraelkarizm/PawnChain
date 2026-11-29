@@ -1141,6 +1141,43 @@ export function PawnWorkbench({ initialTickets }: { initialTickets: PawnTicket[]
                 </div>
               </div>
 
+              <div className="grid grid-cols-3 divide-x divide-[var(--border-ledger)] border-b border-[var(--border-ledger)] bg-[var(--bg-canvas)]/60 px-5 py-2.5 text-xs">
+                <div className="pr-3">
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                    Open / Custody
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums text-[var(--ink-primary)]">
+                    {tickets.filter((tk) => tk.status === "OPEN" || tk.status === "PENDING_VERIFICATION").length}
+                  </span>
+                </div>
+                <div className="px-3">
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                    Active Escrow
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums text-[var(--ink-primary)]">
+                    {(
+                      tickets
+                        .filter((tk) => tk.status === "ACTIVE")
+                        .reduce((sum, tk) => sum + tk.principalLamports, 0) / LAMPORTS_PER_SOL
+                    ).toFixed(2)}{" "}
+                    SOL
+                  </span>
+                </div>
+                <div className="pl-3">
+                  <span className="block text-[10px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
+                    Total Volume
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums text-[var(--ink-primary)]">
+                    {(
+                      tickets
+                        .filter((tk) => tk.status !== "CANCELLED")
+                        .reduce((sum, tk) => sum + tk.principalLamports, 0) / LAMPORTS_PER_SOL
+                    ).toFixed(2)}{" "}
+                    SOL
+                  </span>
+                </div>
+              </div>
+
               <div className="divide-y divide-[var(--border-ledger)]">
                 {visibleTickets.length === 0 ? (
                   <div className="p-10 text-center text-sm text-[var(--ink-muted)]">

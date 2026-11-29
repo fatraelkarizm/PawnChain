@@ -90,6 +90,66 @@ function getSampleReferences(brand: string, model: string, assetType: AssetType)
   });
 }
 
+async function searchFirecrawlOnce(
+  apiKey: string,
+  query: string,
+  brand: string,
+  model: string
+): Promise<ComparableReference[]> {
+  const res = await fetch("https://api.firecrawl.dev/v1/search", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query,
+      limit: 8,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!res.ok) return [];
+  const payload = (await res.json()) as {
+    data?: Array<{ url?: string; title?: string; description?: string; markdown?: string }>;
+  };
+
+  const refs: ComparableReference[] = [];
+  const now = new Date().toISOString();
+
+  for (const item of payload.data || []) {
+    const combined = `${item.title || ""} ${item.description || ""} ${item.markdown || ""}`;
+    const usdPrices = extractUsdPricesFromText(combined);
+    const idrPrices = usdPrices.length === 0 ? extractIdrPricesFromText(combined) : [];
+    if ((usdPrices.length === 0 && idrPrices.length === 0) || !item.url) continue;
+
+    const medianUsd =
+      usdPrices.length > 0
+        ? computeMedian(filterOutliers(usdPrices))
+        : computeMedian(filterOutliers(idrPrices)) / USD_TO_IDR;
+    const medianItemPriceIdr = Math.round(medianUsd * USD_TO_IDR);
+    let host = "Web Listing";
+    try {
+      host = new URL(item.url).hostname.replace("www.", "");
+    } catch {
+      host = "Marketplace";
+    }
+
+    refs.push({
+      title: (item.title || `${brand} ${model}`).slice(0, 72),
+      source: host,
+      url: item.url,
+      priceIdr: medianItemPriceIdr,
+      priceSol: Number((medianUsd / SOL_PRICE_USD_ESTIMATE).toFixed(3)),
+      fetchedAt: now,
+      sourceType: "firecrawl_live",
+    });
+    if (refs.length >= 3) break;
+  }
+
+  return refs;
+}
+
 async function fetchFirecrawlReferences(
   brand: string,
   model: string,
@@ -99,60 +159,18 @@ async function fetchFirecrawlReferences(
   if (!apiKey) return null;
 
   try {
-    const query = `${brand} ${model} ${condition === "Mint" ? "mint" : "used"} price USD`;
-    const res = await fetch("https://api.firecrawl.dev/v1/search", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        query,
-        limit: 8,
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
+    const queries = [
+      `${brand} ${model} ${condition === "Mint" ? "mint" : "used"} price USD`,
+      `${brand} ${model} price`,
+    ];
 
-    if (!res.ok) return null;
-    const payload = (await res.json()) as {
-      data?: Array<{ url?: string; title?: string; description?: string; markdown?: string }>;
-    };
-
-    const refs: ComparableReference[] = [];
-    const now = new Date().toISOString();
-
-    for (const item of payload.data || []) {
-      const combined = `${item.title || ""} ${item.description || ""} ${item.markdown || ""}`;
-      const usdPrices = extractUsdPricesFromText(combined);
-      const idrPrices = usdPrices.length === 0 ? extractIdrPricesFromText(combined) : [];
-      if ((usdPrices.length === 0 && idrPrices.length === 0) || !item.url) continue;
-
-      const medianUsd =
-        usdPrices.length > 0
-          ? computeMedian(filterOutliers(usdPrices))
-          : computeMedian(filterOutliers(idrPrices)) / USD_TO_IDR;
-      const medianItemPriceIdr = Math.round(medianUsd * USD_TO_IDR);
-      let host = "Web Listing";
-      try {
-        host = new URL(item.url).hostname.replace("www.", "");
-      } catch {
-        host = "Marketplace";
-      }
-
-      refs.push({
-        title: (item.title || `${brand} ${model}`).slice(0, 72),
-        source: host,
-        url: item.url,
-        priceIdr: medianItemPriceIdr,
-        priceSol: Number((medianUsd / SOL_PRICE_USD_ESTIMATE).toFixed(3)),
-        fetchedAt: now,
-        sourceType: "firecrawl_live",
-      });
-      if (refs.length >= 3) break;
+    for (const query of queries) {
+      const refs = await searchFirecrawlOnce(apiKey, query, brand, model);
+      // A single listing is not enough evidence for a median.
+      if (refs.length >= 2) return refs;
     }
 
-    // A single listing is not enough evidence for a median.
-    return refs.length >= 2 ? refs : null;
+    return null;
   } catch {
     return null;
   }
