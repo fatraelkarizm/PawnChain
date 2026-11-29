@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://spawn-solana.vercel.app/"><img src="https://img.shields.io/badge/Live%20App-spawn--solana.vercel.app-0b5d4b?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" /></a>
-  <a href="https://explorer.solana.com/address/GbnsM4PrEhhUR462vCDiCY5wrzj4MHyTSwRFieUhYn4G?cluster=devnet"><img src="https://img.shields.io/badge/Solana%20Devnet-Anchor%20Program-14F195?style=for-the-badge&logo=solana&logoColor=black" alt="Solana Devnet" /></a>
+  <a href="https://explorer.solana.com/address/44tTkRHFef9s1TdG9KcH5jKSLQVoDrLUevA6gKr6HDcr?cluster=devnet"><img src="https://img.shields.io/badge/Solana%20Devnet-Anchor%20Program-14F195?style=for-the-badge&logo=solana&logoColor=black" alt="Solana Devnet" /></a>
   <img src="https://img.shields.io/badge/Next.js-16%20App%20Router-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/Dev3pack-Global%20Hackathon%202026-34d399?style=for-the-badge" alt="Dev3pack Global Hackathon" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-slate?style=for-the-badge" alt="MIT License" /></a>
@@ -144,7 +144,9 @@ docs/                 PRD, hackathon assets, screenshots, and audit notes
 
 ## 📜 Smart Contract
 
-- **Program ID (Devnet):** [`GbnsM4PrEhhUR462vCDiCY5wrzj4MHyTSwRFieUhYn4G`](https://explorer.solana.com/address/GbnsM4PrEhhUR462vCDiCY5wrzj4MHyTSwRFieUhYn4G?cluster=devnet)
+- **Active Devnet Program ID (Production App):** [`44tTkRHFef9s1TdG9KcH5jKSLQVoDrLUevA6gKr6HDcr`](https://explorer.solana.com/address/44tTkRHFef9s1TdG9KcH5jKSLQVoDrLUevA6gKr6HDcr?cluster=devnet)
+- **Verified Devnet Transaction (`CreatePawnTicket`):** [`vvL5Hxi...8SFP7o`](https://explorer.solana.com/tx/vvL5HxiBnzuXL16uErP393hHwffsH7bbaqvaFXeUki1eh4w9PaddeTtjkcnzMGXUJqo2pRKcpN5pQRwqe8SFP7o?cluster=devnet)
+- **Default Fallback Program ID (`Anchor.toml`):** [`GbnsM4PrEhhUR462vCDiCY5wrzj4MHyTSwRFieUhYn4G`](https://explorer.solana.com/address/GbnsM4PrEhhUR462vCDiCY5wrzj4MHyTSwRFieUhYn4G?cluster=devnet)
 
 | Instruction | Signer | Purpose |
 |---|---|---|
